@@ -16,3 +16,7 @@ test("format exhaustive sweep", () => {
     if (!b.endsWith("B")) assert.fail(b);
   }
 });
+import { formatPercent } from "./index.mjs";
+test("formatPercent", () => {
+  assert.equal(formatPercent(0.75), "75.0%");
+});
