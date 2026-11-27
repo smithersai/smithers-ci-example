@@ -6,3 +6,4 @@ export const gcd = (a, b) => {
   while (y !== 0) { const t = y; y = x % y; x = t; }
   return x;
 };
+export const sub = (a, b) => a - b;

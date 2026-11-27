@@ -17,3 +17,7 @@ test("math property sweep (gcd & associativity)", () => {
   }
   assert.equal(acc, 150000000);
 });
+import { sub } from "./index.mjs";
+test("math subtraction", () => {
+  assert.equal(sub(10, 4), 6);
+});
