@@ -1,0 +1,12 @@
+---
+description: "Verify zero-mismatch parity between baseline CI and Smithers CI normal mode on recent commits."
+capabilities:
+  - "fs:read:**"
+  - "proc:spawn:node --test *"
+  - "proc:spawn:node scripts/lint.mjs"
+budget:
+  tokens: 16000
+  milliseconds: 300000
+---
+
+Verify that every package suite (`packages/math/math.test.mjs`, `packages/format/format.test.mjs`, `packages/cli/cli.test.mjs`) and `scripts/lint.mjs` pass cleanly, and that `.github/workflows/smithers-ci.yml` matches `smithers-ci apply --check`.

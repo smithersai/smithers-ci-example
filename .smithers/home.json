@@ -1,0 +1,23 @@
+{
+  "sections": [
+    {
+      "audience": "everyone",
+      "title": "Try Smithers CI",
+      "blocks": [
+        {
+          "type": "code",
+          "title": "Replay the last 4 commits without changing any files",
+          "language": "sh",
+          "code": "bunx smithers-ci --commits 4"
+        },
+        {
+          "type": "links",
+          "links": [
+            { "label": "Smithers CI site & docs", "url": "https://ci.smithers.sh" },
+            { "label": "Benchmarks", "url": "https://ci.smithers.sh/benchmarks" }
+          ]
+        }
+      ]
+    }
+  ]
+}

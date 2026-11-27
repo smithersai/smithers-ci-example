@@ -1,0 +1,25 @@
+{
+  "summary": "Live example repository demonstrating smithers-ci replay and generated cached workflows.",
+  "flows": [
+    {
+      "id": "checks/ci-parity",
+      "description": "Verify zero-mismatch parity between baseline CI and Smithers CI normal mode on recent commits.",
+      "summary": "Run smithers-ci replay and verify zero mismatches.",
+      "featured": true,
+      "kind": "mdx",
+      "path": ".smithers/flows/checks/ci-parity/flow.mdx",
+      "capabilities": [
+        "fs:read:**",
+        "proc:spawn:node --test *",
+        "proc:spawn:node scripts/lint.mjs"
+      ],
+      "model": null,
+      "modelInvocable": true,
+      "flows": [],
+      "budget": {
+        "tokens": 16000,
+        "milliseconds": 300000
+      }
+    }
+  ]
+}
