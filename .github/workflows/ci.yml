@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Test math package
+        run: node --test packages/math/math.test.mjs
+      - name: Test format package
+        run: node --test packages/format/format.test.mjs
+      - name: Test cli package
+        run: node --test packages/cli/cli.test.mjs
+      - name: Lint sources
+        run: node scripts/lint.mjs
