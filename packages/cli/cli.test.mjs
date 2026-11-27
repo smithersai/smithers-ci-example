@@ -9,3 +9,7 @@ test("cli summary combines math and format", () => {
     if (!out.startsWith("total=")) assert.fail(out);
   }
 });
+import { banner } from "./index.mjs";
+test("cli banner", () => {
+  assert.equal(banner("demo"), "smithers-ci-example: demo");
+});
