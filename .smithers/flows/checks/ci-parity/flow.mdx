@@ -1,5 +1,5 @@
 ---
-description: "Verify zero-mismatch parity between baseline CI and Smithers CI normal mode on recent commits."
+description: "Run the package tests and lint from the baseline CI workflow."
 capabilities:
   - "fs:read:**"
   - "proc:spawn:node --test *"
@@ -9,4 +9,13 @@ budget:
   milliseconds: 300000
 ---
 
-Verify that every package suite (`packages/math/math.test.mjs`, `packages/format/format.test.mjs`, `packages/cli/cli.test.mjs`) and `scripts/lint.mjs` pass cleanly, and that `.github/workflows/smithers-ci.yml` matches `smithers-ci apply --check`.
+From the repository root, run these four baseline CI steps and report their results.
+
+```sh
+node --test packages/math/math.test.mjs
+node --test packages/format/format.test.mjs
+node --test packages/cli/cli.test.mjs
+node scripts/lint.mjs
+```
+
+The README lists the pinned commands for checking the generated files and measuring replay parity.

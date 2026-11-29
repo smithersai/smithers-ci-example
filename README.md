@@ -11,15 +11,20 @@ Live, zero-dependency multi-package example repository demonstrating **[Smithers
 - `.github/workflows/ci.yml` — standard GitHub Actions workflow (no custom globs, no build system migration)
 - `.github/workflows/smithers-ci.yml` + `.smithers/WORKSPACE.smithers` — generated directly by `smithers-ci apply`
 
-## Measured replay (`smthrs-observe` + bubblewrap jail)
+## Replay with Smithers CI
 
-Run it yourself on this repository:
+This example uses Smithers CI `1.0.0-rc.23`. Run these commands from the repository root with Node.js 22.19 or newer. Replay requires a Linux host with working bubblewrap.
 
 ```sh
-bunx smithers-ci --commits 4
+npx --yes --package=smithers-ci@1.0.0-rc.23 smithers-ci apply --check
+npx --yes --package=smithers-ci@1.0.0-rc.23 smithers-ci replay --commits 4
 ```
 
-Measured output from `smithers-ci replay --commits 4` on Linux x86_64:
+After editing the original CI workflow, regenerate the example with `npx --yes --package=smithers-ci@1.0.0-rc.23 smithers-ci apply`.
+
+## Measured replay (`smthrs-observe` + bubblewrap jail)
+
+Historical output for the four commits below, measured on Linux x86_64:
 
 ```text
 1.3× faster

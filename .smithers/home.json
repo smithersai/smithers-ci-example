@@ -6,9 +6,9 @@
       "blocks": [
         {
           "type": "code",
-          "title": "Replay the last 4 commits without changing any files",
+          "title": "Replay the last 4 commits on Linux with bubblewrap",
           "language": "sh",
-          "code": "bunx smithers-ci --commits 4"
+          "code": "npx --yes --package=smithers-ci@1.0.0-rc.23 smithers-ci replay --commits 4"
         },
         {
           "type": "links",

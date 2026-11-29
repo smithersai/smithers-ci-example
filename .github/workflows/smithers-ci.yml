@@ -28,7 +28,7 @@ jobs:
           node-version: 24
       - name: Generated files are up to date
         run: >-
-          npx --yes --package=smithers-ci@1.0.0-rc.18 smithers-ci apply --check
+          npx --yes --package=smithers-ci@1.0.0-rc.23 smithers-ci apply --check
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -88,7 +88,7 @@ jobs:
           set the SMITHERS_CACHE_URL variable and the SMITHERS_CACHE_TOKEN
           secret."
       - run: >-
-          npx --yes --package=@smthrs/cli@1.0.0-rc.18 smthrs ci '//...'
+          npx --yes --package=@smthrs/cli@1.0.0-rc.23 smthrs ci '//...'
           --cache-dir "${{ runner.temp }}/smithers-ci"
         env:
           NODE_COMPILE_CACHE: ${{ runner.temp }}/smithers-ci/node-compile-cache

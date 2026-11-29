@@ -3,8 +3,8 @@
   "flows": [
     {
       "id": "checks/ci-parity",
-      "description": "Verify zero-mismatch parity between baseline CI and Smithers CI normal mode on recent commits.",
-      "summary": "Run smithers-ci replay and verify zero mismatches.",
+      "description": "Run the package tests and lint from the baseline CI workflow.",
+      "summary": "Verify the four baseline CI steps.",
       "featured": true,
       "kind": "mdx",
       "path": ".smithers/flows/checks/ci-parity/flow.mdx",
