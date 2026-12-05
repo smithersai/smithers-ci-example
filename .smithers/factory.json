@@ -27,6 +27,34 @@
         "on": "manual",
         "flow": "checks/ci-parity",
         "title": "Run CI Parity Check"
+      },
+      {
+        "on": "cron",
+        "flow": "gardening",
+        "cron": "15 8 * * *",
+        "timezone": "America/Los_Angeles",
+        "overlap": "skip",
+        "catchUp": "none",
+        "title": "Daily repository gardening"
+      },
+      {
+        "on": "manual",
+        "flow": "gardening",
+        "title": "Run daily repository gardening"
+      },
+      {
+        "on": "cron",
+        "flow": "deps-rebuild",
+        "cron": "5 5 * * *",
+        "timezone": "America/Los_Angeles",
+        "overlap": "skip",
+        "catchUp": "none",
+        "title": "Daily smithers-ci apply parity and rebuild check"
+      },
+      {
+        "on": "manual",
+        "flow": "deps-rebuild",
+        "title": "Run smithers-ci apply parity and rebuild check"
       }
     ]
   },
@@ -50,6 +78,34 @@
         "tokens": 16000,
         "milliseconds": 300000
       }
+    },
+    {
+      "id": "gardening",
+      "description": "Daily smithers-ci-example gardening: verify prompt, run math/format/cli unit & invariant tests, lint, and check factory manifests.",
+      "summary": "Daily repository gardening checks.",
+      "featured": true,
+      "kind": "ts",
+      "path": ".smithers/workflows/gardening.ts",
+      "capabilities": [
+        "sandbox:job"
+      ],
+      "model": null,
+      "modelInvocable": true,
+      "flows": []
+    },
+    {
+      "id": "deps-rebuild",
+      "description": "Verify smithers-ci apply --check parity against pinned/updated smithers-ci releases and run all unit/invariant tests and lint.",
+      "summary": "Re-run smithers-ci apply --check and unit/invariant tests.",
+      "featured": true,
+      "kind": "ts",
+      "path": ".smithers/workflows/deps-rebuild.ts",
+      "capabilities": [
+        "sandbox:job"
+      ],
+      "model": null,
+      "modelInvocable": true,
+      "flows": []
     }
   ]
 }
