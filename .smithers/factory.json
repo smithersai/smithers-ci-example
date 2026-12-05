@@ -1,5 +1,35 @@
 {
+  "apiVersion": 1,
+  "id": "repository",
   "summary": "Live example repository demonstrating smithers-ci replay and generated cached workflows.",
+  "contributes": {
+    "triggers": [
+      {
+        "on": "github.push",
+        "flow": "checks/ci-parity",
+        "branches": ["main"]
+      },
+      {
+        "on": "github.pull_request",
+        "flow": "checks/ci-parity",
+        "actions": ["opened", "synchronize", "reopened"]
+      },
+      {
+        "on": "cron",
+        "flow": "checks/ci-parity",
+        "cron": "0 7 * * *",
+        "timezone": "America/Los_Angeles",
+        "overlap": "skip",
+        "catchUp": "none",
+        "maxCatchUp": 0
+      },
+      {
+        "on": "manual",
+        "flow": "checks/ci-parity",
+        "title": "Run CI Parity Check"
+      }
+    ]
+  },
   "flows": [
     {
       "id": "checks/ci-parity",

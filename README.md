@@ -1,15 +1,15 @@
 # smithers-ci-example
 
-Live, zero-dependency multi-package example repository demonstrating **[Smithers CI](https://ci.smithers.sh)** — kernel-recorded incremental CI caching with zero stale passes.
+Live, zero-dependency multi-package example repository demonstrating **[Smithers CI](https://ci.smithers.sh)** for kernel-recorded incremental CI caching with zero stale passes.
 
 ## Repository layout
 
-- `packages/math` — arithmetic & GCD helpers + property sweep tests
-- `packages/format` — duration & byte formatters + exhaustive tests
-- `packages/cli` — imports **both** `packages/math` and `packages/format`
-- `scripts/lint.mjs` — scans all package files
-- `.github/workflows/ci.yml` — standard GitHub Actions workflow (no custom globs, no build system migration)
-- `.github/workflows/smithers-ci.yml` + `.smithers/WORKSPACE.smithers` — generated directly by `smithers-ci apply`
+- `packages/math`: arithmetic & GCD helpers + property sweep tests
+- `packages/format`: duration & byte formatters + exhaustive tests
+- `packages/cli`: imports **both** `packages/math` and `packages/format`
+- `scripts/lint.mjs`: scans all package files
+- `.github/workflows/ci.yml`: standard GitHub Actions workflow (no custom globs, no build system migration)
+- `.github/workflows/smithers-ci.yml` + `.smithers/WORKSPACE.smithers`: generated directly by `smithers-ci apply`
 
 ## Replay with Smithers CI
 
@@ -44,7 +44,7 @@ ffd70cf      2  pass 13.5s  pass 17.3s   # format edited → math reused
 776ec9b      2  pass 12.9s  pass  8.4s   # cli edited → math & format reused
 ```
 
-Notice that `packages/cli` automatically reruns whenever `packages/math` or `packages/format` changes — discovered purely from kernel-recorded file reads (`smthrs-observe`), with zero hand-maintained dependency lists.
+Notice that `packages/cli` automatically reruns whenever `packages/math` or `packages/format` changes, discovered purely from kernel-recorded file reads (`smthrs-observe`) with zero hand-maintained dependency lists.
 
 ## Documentation
 

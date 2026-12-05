@@ -1,11 +1,28 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { formatDuration, formatBytes } from "./index.mjs";
+import { formatDuration, formatBytes, formatPercent } from "./index.mjs";
 
 test("format helpers", () => {
   assert.equal(formatDuration(250), "250ms");
   assert.equal(formatDuration(1500), "1.5s");
   assert.equal(formatBytes(2048), "2.0 KB");
+  assert.equal(formatPercent(0.75), "75.0%");
+});
+
+test("format unit boundaries", () => {
+  assert.equal(formatDuration(0), "0ms");
+  assert.equal(formatDuration(999), "999ms");
+  assert.equal(formatDuration(1000), "1.0s");
+  assert.equal(formatDuration(1250), "1.3s");
+
+  assert.equal(formatBytes(0), "0 B");
+  assert.equal(formatBytes(1023), "1023 B");
+  assert.equal(formatBytes(1024), "1.0 KB");
+  assert.equal(formatBytes(1536), "1.5 KB");
+
+  assert.equal(formatPercent(0), "0.0%");
+  assert.equal(formatPercent(1), "100.0%");
+  assert.equal(formatPercent(0.1234), "12.3%");
 });
 
 test("format exhaustive sweep", () => {
@@ -15,8 +32,4 @@ test("format exhaustive sweep", () => {
     const b = formatBytes(i);
     if (!b.endsWith("B")) assert.fail(b);
   }
-});
-import { formatPercent } from "./index.mjs";
-test("formatPercent", () => {
-  assert.equal(formatPercent(0.75), "75.0%");
 });
