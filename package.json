@@ -2,11 +2,17 @@
   "name": "smithers-ci-example",
   "version": "1.0.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22.19.0"
+  },
   "scripts": {
     "test:math": "node --test packages/math/math.test.mjs",
     "test:format": "node --test packages/format/format.test.mjs",
     "test:cli": "node --test packages/cli/cli.test.mjs",
+    "test:fuzz": "node --test test/fuzz.test.mjs",
+    "bench": "node bench/run.mjs",
     "lint": "node scripts/lint.mjs"
   }
 }

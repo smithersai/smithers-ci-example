@@ -15,8 +15,9 @@ Run a thorough, maintainer-grade daily gardening pass on `smithersai/smithers-ci
 - Verify `README.md` commands, layout, and measured replay notes match `package.json`, `packages/`, and `.smithers/` (no em dashes in public prose).
 - Verify `.smithers/home.json` and `.smithers/factory.json` stay valid (`apiVersion: 1`, `contributes.triggers`).
 
-## 4. Tests & Invariants
+## 4. Tests, Fuzzing, Benchmarks & Invariants
 - Run all 4 baseline CI checks: `npm run test:math`, `npm run test:format`, `npm run test:cli`, and `npm run lint`.
+- Run seeded fuzz & formal algebraic invariants (`npm run test:fuzz`) and benchmark smoke (`npm run bench -- --smoke`).
 - Add algebraic/boundary unit tests for `packages/math`, `packages/format`, and `packages/cli` whenever behavior changes.
 
 ## 5. Graduated Deterministic Smithers Cloud Crons

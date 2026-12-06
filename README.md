@@ -2,14 +2,40 @@
 
 Live, zero-dependency multi-package example repository demonstrating **[Smithers CI](https://ci.smithers.sh)** for kernel-recorded incremental CI caching with zero stale passes.
 
+## Quickstart
+
+Requires Node.js `>=22.19` (zero external runtime or dev dependencies).
+
+```sh
+# Run the 4 baseline replay test & lint targets
+npm run test:math
+npm run test:format
+npm run test:cli
+npm run lint
+
+# Run 2,500+ seeded fuzz & algebraic formal invariant checks
+npm run test:fuzz
+
+# Run microbenchmarks (warmup + p50/p95/p99 + ops/sec)
+npm run bench -- --smoke
+npm run bench
+```
+
 ## Repository layout
 
-- `packages/math`: arithmetic & GCD helpers + property sweep tests
-- `packages/format`: duration & byte formatters + exhaustive tests
-- `packages/cli`: imports **both** `packages/math` and `packages/format`
-- `scripts/lint.mjs`: scans all package files
+- `packages/math`: arithmetic & GCD helpers (`add`, `sub`, `mul`, `clamp`, `gcd`) + deterministic property sweep tests
+- `packages/format`: duration, byte, and percentage formatters (`formatDuration`, `formatBytes`, `formatPercent`) + exhaustive tests
+- `packages/cli`: imports **both** `packages/math` and `packages/format` (`summarize`, `banner`)
+- `test/fuzz.test.mjs`: 2,500+ seeded property/fuzz and formal algebraic invariant checks across `math`, `format`, and `cli`
+- `bench/run.mjs`: reproducible microbenchmark runner (warmup, p50/p95/p99, ops/sec, `--smoke`, `--json`)
+- `scripts/lint.mjs`: scans all `packages/**/*.mjs` files
 - `.github/workflows/ci.yml`: standard GitHub Actions workflow (no custom globs, no build system migration)
 - `.github/workflows/smithers-ci.yml` + `.smithers/WORKSPACE.smithers`: generated directly by `smithers-ci apply`
+
+## Verification, Fuzzing & Benchmarks
+
+- **Algebraic & Formal Invariant Fuzzing (`npm run test:fuzz`):** Runs 2,500+ deterministic seeded cases (`FUZZ_SEED` override supported) checking ring axioms (commutativity, associativity, distributivity, additive inverse), `clamp` lattice bounds/idempotence/monotonicity, Euclidean `gcd` divisibility/homogeneity/coprimality, `format` grammar/parse-roundtrip/re-format idempotence/monotonicity, and `cli` composition and adversarial input handling.
+- **Benchmarks (`npm run bench`):** Measures `math`, `format`, and `cli` batched throughput after warmup, reporting min/p50/p95/p99 latency and ops/sec. Use `npm run bench -- --smoke` for fast CI verification or `npm run bench -- --json` for machine-readable output.
 
 ## Replay with Smithers CI
 
@@ -48,4 +74,7 @@ Notice that `packages/cli` automatically reruns whenever `packages/math` or `pac
 
 ## Documentation
 
-Full docs and benchmarks live at **[ci.smithers.sh](https://ci.smithers.sh)**.
+- [Architecture & Dependency Graph](docs/architecture.md)
+- [Agent Operating Rules](AGENTS.md)
+- [MIT License](LICENSE)
+- Full Smithers CI docs and benchmarks live at **[ci.smithers.sh](https://ci.smithers.sh)**.

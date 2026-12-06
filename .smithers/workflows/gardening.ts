@@ -17,6 +17,8 @@ const testAndLint = CiJob.make("test-and-lint", {
     { name: "test-math", run: "npm run test:math" },
     { name: "test-format", run: "npm run test:format" },
     { name: "test-cli", run: "npm run test:cli" },
+    { name: "test-fuzz", run: "npm run test:fuzz" },
+    { name: "bench-smoke", run: "npm run bench -- --smoke" },
     { name: "lint", run: "npm run lint" }
   ]
 })
