@@ -1,0 +1,92 @@
+# .agents/uphill/uphill.yaml: continuous metrics and hill climbing for smithersai/smithers-ci-example.
+# Scripts run from the repository root on stock Node.js and append metric lines to $UPHILL_METRICS.
+
+safety:
+  title: Safety Audit
+  description: Zero-drift safety audit of every executable source file, package purity, and lint hygiene.
+  run: node .agents/uphill/metrics/safety.mjs
+  # scripts/check-safety-audit.py must report zero drift between the sources and the SAFETY.md registry.
+  safety-audit-drift:
+    description: Keep SAFETY.md in exact agreement with the scanned sources; register every new scope and operation with proof tiers.
+    weight: 3
+  # Package sources must stay pure so replay results depend only on the files a step reads.
+  package-purity:
+    description: Never read the clock, randomness, the environment, or the file system in packages/*/index.mjs.
+    weight: 2
+  # scripts/lint.mjs rejects console.log( in packages; this metric shows which file would fail.
+  package-no-console-log:
+    description: Keep packages/**/*.mjs free of console.log( calls so npm run lint passes.
+  # package.json must declare no dependencies of any kind.
+  zero-dependencies:
+    description: Keep package.json free of dependencies, devDependencies, peerDependencies, and optionalDependencies.
+    weight: 2
+
+verification:
+  title: Formal Verification
+  description: Lean 4 kernel proofs and the fail-closed SMT-LIB2 suite with source pins.
+  run: node .agents/uphill/metrics/verification.mjs
+  # Every Lean file must be free of sorry, admit, axiom declarations, and native_decide.
+  lean-no-sorry:
+    description: Never commit sorry, admit, axiom, or native_decide in verify/lean/**/*.lean; close every proof in the kernel.
+    weight: 3
+  # Count of Lean 4 theorems in verify/lean/.
+  lean-theorems:
+    description: Add Lean 4 theorems in verify/lean/ for every new production function and replay invariant.
+    better: higher
+    poor: 40
+  # Count of SMT-LIB2 theorem files in verify/smt/proofs/ (vacuity and witness files excluded).
+  smt-proofs:
+    description: Add SMT-LIB2 theorems to verify/smt/run_smt_suite.py for new Float64 and integer invariants.
+    better: higher
+    poor: 15
+  # Count of source spans hashed in verify/smt/model_pins.json.
+  smt-source-pins:
+    description: Pin every modelled production export, Lean definition, and generated CI file in verify/smt/model_pins.json.
+    better: higher
+    poor: 15
+  # Committed proof files and pins must match what the suite generates (checked without the solver).
+  smt-drift:
+    description: Keep verify/smt/proofs/ and model_pins.json identical to the generator output; rerun --write and --update-pins after review.
+    weight: 3
+
+testing:
+  title: Tests, Fuzzing & Benchmarks
+  description: Deterministic tests, the seeded fuzz campaign, the Lean differential fuzzer, and the benchmark parity gate.
+  run: node .agents/uphill/metrics/testing.mjs
+  # Every production package needs a colocated test file.
+  package-has-tests:
+    description: Keep a colocated *.test.mjs file next to every packages/*/index.mjs.
+    weight: 2
+  # Every production export must be exercised by the fuzz campaign.
+  export-fuzzed:
+    description: Exercise every export of packages/*/index.mjs in fuzz/campaign.mjs.
+    weight: 2
+  # Count of fuzz campaign targets in fuzz/campaign.mjs.
+  fuzz-targets:
+    description: Add differential, metamorphic, or havoc targets to fuzz/campaign.mjs for new behaviour.
+    better: higher
+    poor: 3
+  # Every benchmark workload must carry a parity replay against the BigInt reference.
+  bench-parity-gate:
+    description: Give every workload in bench/run.mjs a parity function checked with tolerance 0 before timing.
+    weight: 2
+
+replay:
+  title: Replay Parity & Documentation
+  description: Baseline CI replay steps, generated Smithers CI files, and public prose hygiene.
+  run: node .agents/uphill/metrics/replay.mjs
+  # The four baseline replay steps must stay intact in ci.yml and package.json.
+  baseline-steps:
+    description: Keep the four baseline replay steps intact in .github/workflows/ci.yml and matching package.json scripts.
+    weight: 3
+  # Generated files must carry the generator banner and the pinned release.
+  generated-files:
+    description: Never hand-edit .smithers/WORKSPACE.smithers, .smithers/ci/NOT-REPRODUCED.txt, or .github/workflows/smithers-ci.yml; regenerate with the pinned smithers-ci release.
+    weight: 2
+  # Public documentation must not use em dashes (AGENTS.md rule 4).
+  no-em-dash:
+    description: Do not use em dashes in README.md, SAFETY.md, docs/, or .smithers/home.json.
+  # Every relative Markdown link must resolve.
+  broken-links:
+    description: Fix broken relative links in root Markdown files and docs/**/*.md.
+    weight: 2

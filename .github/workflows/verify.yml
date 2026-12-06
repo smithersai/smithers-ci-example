@@ -1,0 +1,67 @@
+name: Formal Verification
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  formal-verification:
+    name: Lean 4.35.0 proofs, SMT-LIB2 suite, source pins, safety audit & parity gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install Z3
+        run: sudo apt-get update && sudo apt-get install -y z3
+      - name: Verify SMT-LIB2 proofs, source pins & replay parity (Z3)
+        run: python3 verify/smt/run_smt_suite.py --check
+      - name: Prove the SMT guards fail closed
+        run: python3 verify/smt/run_smt_suite.py --self-test
+      - name: Safety audit (zero drift against SAFETY.md)
+        run: |
+          python3 scripts/check-safety-audit.py --stats
+          python3 scripts/check-safety-audit.py --self-test
+      - name: Lean 4 proof hygiene (zero sorry/admit/axiom/native_decide)
+        run: |
+          python3 scripts/check-lean-hygiene.py
+          python3 scripts/check-lean-hygiene.py --self-test
+      - name: Install elan & pinned Lean 4 toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Cache Lean 4 .lake build & elan toolchains
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan/toolchains
+            verify/lean/.lake
+          key: ${{ runner.os }}-lean-${{ hashFiles('verify/lean/lean-toolchain', 'verify/lean/lakefile.toml', 'verify/lean/lake-manifest.json', 'verify/lean/**/*.lean') }}
+          restore-keys: |
+            ${{ runner.os }}-lean-${{ hashFiles('verify/lean/lean-toolchain', 'verify/lean/lakefile.toml', 'verify/lean/lake-manifest.json') }}-
+      - name: Build and kernel-check SmithersVerify (warnings are errors)
+        working-directory: verify/lean
+        run: lake build --wfail
+      - name: Lean <-> JavaScript differential fuzz (20,000 vectors)
+        run: node fuzz/lean_differential.mjs --iterations 20000
+      - name: Benchmark parity & determinism gates (tolerance 0)
+        run: node bench/run.mjs --smoke
+      - name: Prove the benchmark parity gate fails closed
+        run: |
+          if node bench/run.mjs --smoke --inject-parity-fault; then
+            echo "::error::parity gate accepted an injected fault"
+            exit 1
+          fi

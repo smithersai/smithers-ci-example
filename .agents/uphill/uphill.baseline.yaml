@@ -1,0 +1,40 @@
+# Each measurement's `baseline`, the size, count, or check `uphill --update` accepted, and its
+# `target`. Edit a target here, and each run reports what changed since the baseline.
+
+safety:
+  safety-audit-drift:
+    "*": { baseline: pass }
+  package-purity:
+    "*": { baseline: pass }
+  package-no-console-log:
+    "*": { baseline: pass }
+  zero-dependencies:
+    "*": { baseline: pass }
+
+verification:
+  lean-no-sorry:
+    "*": { baseline: pass }
+  lean-theorems: { baseline: 82, target: 100 }
+  smt-proofs: { baseline: 23, target: 30 }
+  smt-source-pins: { baseline: 25, target: 30 }
+  smt-drift:
+    "*": { baseline: pass }
+
+testing:
+  package-has-tests:
+    "*": { baseline: pass }
+  export-fuzzed:
+    "*": { baseline: pass }
+  fuzz-targets: { baseline: 7, target: 10 }
+  bench-parity-gate:
+    "*": { baseline: pass }
+
+replay:
+  baseline-steps:
+    "*": { baseline: pass }
+  generated-files:
+    "*": { baseline: pass }
+  no-em-dash:
+    "*": { baseline: pass }
+  broken-links:
+    "*": { baseline: pass }

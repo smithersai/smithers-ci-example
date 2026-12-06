@@ -1,0 +1,15 @@
+name = "SmithersVerify"
+defaultTargets = ["SmithersVerify", "smithers-lean-ref"]
+
+# Machine-checked Lean 4 models and proofs of the production JavaScript in
+# packages/math, packages/format, packages/cli, and of the replay reuse graph.
+# Zero external dependencies: core Lean only (no Mathlib, no Batteries).
+[[lean_lib]]
+name = "SmithersVerify"
+globs = ["SmithersVerify.+"]
+
+# Streaming reference oracle for the Lean <-> JavaScript differential fuzzer:
+# `lake exe smithers-lean-ref` reads one query per stdin line and answers on stdout.
+[[lean_exe]]
+name = "smithers-lean-ref"
+root = "Main"

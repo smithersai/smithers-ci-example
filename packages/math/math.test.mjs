@@ -37,6 +37,27 @@ test("math edge cases and algebraic invariants", () => {
   }
 });
 
+test("math gcd terminates on non-finite operands (regression: NaN and Infinity looped forever)", () => {
+  for (const [a, b] of [
+    [Number.NaN, 1],
+    [1, Number.NaN],
+    [Number.NaN, Number.NaN],
+    [Number.POSITIVE_INFINITY, 5],
+    [5, Number.POSITIVE_INFINITY],
+    [Number.NEGATIVE_INFINITY, 5],
+    [Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY],
+    [undefined, 5],
+    [Number.NaN, 0],
+    [Number.POSITIVE_INFINITY, 0]
+  ]) {
+    assert.ok(Number.isNaN(gcd(a, b)), `gcd(${a}, ${b}) must be NaN`);
+  }
+  // Finite doubles outside the safe-integer range still terminate with an exact result.
+  assert.equal(gcd(2 ** 60, 2 ** 40), 2 ** 40);
+  assert.equal(gcd(0.5, 0.25), 0.25);
+  assert.equal(gcd(Number.MAX_VALUE, Number.MIN_VALUE), Number.MIN_VALUE);
+});
+
 test("math property sweep (gcd & associativity)", () => {
   let acc = 0;
   for (let i = 1; i <= 150000000; i++) {

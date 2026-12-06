@@ -1,0 +1,50 @@
+name: Fuzz
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Nightly long campaign with a fresh seed.
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      iterations:
+        description: Vectors per target
+        default: "1000000"
+      seed:
+        description: Seed (empty picks the run id)
+        default: ""
+
+concurrency:
+  group: fuzz-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  campaign:
+    name: Differential, metamorphic, havoc & adversarial campaign
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Seeded property suite (fixed seed)
+        run: node --test test/fuzz.test.mjs
+      - name: Fuzz campaign (fixed seed, 20,000 vectors per target)
+        if: github.event_name == 'push' || github.event_name == 'pull_request'
+        run: node fuzz/campaign.mjs
+      - name: Long fuzz campaign (fresh seed)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        env:
+          ITERATIONS: ${{ inputs.iterations || '1000000' }}
+          SEED: ${{ inputs.seed || github.run_id }}
+        run: |
+          echo "seed $SEED, $ITERATIONS vectors per target"
+          node fuzz/campaign.mjs --iterations "$ITERATIONS" --seed "$SEED"

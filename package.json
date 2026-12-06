@@ -13,6 +13,12 @@
     "test:cli": "node --test packages/cli/cli.test.mjs",
     "test:fuzz": "node --test test/fuzz.test.mjs",
     "bench": "node bench/run.mjs",
-    "lint": "node scripts/lint.mjs"
+    "lint": "node scripts/lint.mjs",
+    "fuzz": "node fuzz/campaign.mjs",
+    "fuzz:lean": "node fuzz/lean_differential.mjs",
+    "verify:smt": "python3 verify/smt/run_smt_suite.py --check",
+    "verify:lean": "cd verify/lean && lake build --wfail",
+    "audit:safety": "python3 scripts/check-safety-audit.py",
+    "check": "bash scripts/check-all.sh"
   }
 }
