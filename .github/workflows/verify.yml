@@ -24,7 +24,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26.15.1"
       - name: Install Z3
         run: sudo apt-get update && sudo apt-get install -y z3
       - name: Verify SMT-LIB2 proofs, source pins & replay parity (Z3)
