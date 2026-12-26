@@ -33,3 +33,8 @@ test("format exhaustive sweep", () => {
     if (!b.endsWith("B")) assert.fail(b);
   }
 });
+
+test("format bytes rounding boundary", () => {
+  assert.equal(formatBytes(1279), "1.2 KB");
+  assert.equal(formatBytes(1280), "1.3 KB");
+});
