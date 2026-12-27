@@ -29,6 +29,7 @@ open SmithersVerify
 #audit_proof Format.duration_max_safe
 #audit_proof Cli.summarize_comm
 #audit_proof Cli.summarize_tenths
+#audit_proof Replay.rerun_append
 #audit_proof Replay.reads_closed
 #audit_proof Replay.commit_readme_only
 #audit_proof Replay.reuse_sound

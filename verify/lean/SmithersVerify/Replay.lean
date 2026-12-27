@@ -54,6 +54,11 @@ def reads (t : Target) : List File := step (step (step (entry t)))
 def rerun (t : Target) (changed : List File) : Bool :=
   changed.any fun f => (reads t).contains f
 
+/-- Batching two change lists reruns a target exactly when either list does. -/
+theorem rerun_append (t : Target) (changed₁ changed₂ : List File) :
+    rerun t (changed₁ ++ changed₂) = (rerun t changed₁ || rerun t changed₂) := by
+  simp [rerun, List.any_append]
+
 /-- `reads` is closed under `imports`: three steps reach the fixed point. -/
 theorem reads_closed :
     (Target.all.all fun t => (reads t).all fun f => (imports f).all fun g =>
