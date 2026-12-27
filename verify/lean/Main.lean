@@ -38,7 +38,7 @@ def respond (line : String) : String :=
     | "dur", some [ms] => Format.durationString ms
     | "bytes", some [n] => Format.bytesString n
     | "percent1024", some [n] =>
-      if 0 ≤ n ∧ n ≤ 1024 then Format.percentString1024 n.toNat else "error"
+      if -1024 ≤ n ∧ n ≤ 1024 then Format.signedPercentString1024 n else "error"
     | "sum", some [a, b] => Cli.summarize a b
     | _, _ => "error"
   | [] => "error"

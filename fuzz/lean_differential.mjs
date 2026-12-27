@@ -96,7 +96,7 @@ for (let i = 0; i < iterations; i++) {
 // Cover every ratio in the Lean percentage model without shrinking the random campaign.
 names.push("percent1024");
 perOp.percent1024 = 0;
-for (let numerator = 0; numerator <= 1024; numerator++) {
+for (let numerator = -1024; numerator <= 1024; numerator++) {
   queries.push(`percent1024 ${numerator}`);
   expected.push(formatPercent(numerator / 1024));
   perOp.percent1024 += 1;

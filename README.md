@@ -56,12 +56,12 @@ Every number in this section was measured on 2026-12-06 in a 4-vCPU Linux x86_64
 
 | Layer | Artifact | Measured result |
 | --- | --- | --- |
-| Lean 4 kernel proofs | [`verify/lean`](verify/lean) | 114 theorems in 7 modules, 0 `sorry`, 0 axioms declared, `lake build --wfail` clean; 54 headline theorems pass `#audit_proof` (standard axioms only); 17 build-time `#guard` checks |
+| Lean 4 kernel proofs | [`verify/lean`](verify/lean) | 116 theorems in 7 modules, 0 `sorry`, 0 axioms declared, `lake build --wfail` clean; 56 headline theorems pass `#audit_proof` (standard axioms only); 20 build-time `#guard` checks |
 | SMT-LIB2 (Z3) | [`verify/smt`](verify/smt) | 23 theorems `unsat`, 20 vacuity checks `sat`, 3 tightness witnesses `sat`; 11 theorems and 1 witness quantify over all of Float64 |
 | Source pins | [`model_pins.json`](verify/smt/model_pins.json) | 25 pinned spans (10 JavaScript exports, 11 Lean declarations, 4 generated or baseline CI files); the 19-check self-test shows every guard fails closed |
-| Lean <-> JavaScript differential | [`fuzz/lean_differential.mjs`](fuzz/lean_differential.mjs) | 20,000 seeded vectors plus every ratio n/1024 from 0 through 1 |
+| Lean <-> JavaScript differential | [`fuzz/lean_differential.mjs`](fuzz/lean_differential.mjs) | 20,000 seeded vectors plus every ratio n/1024 from -1 through 1 |
 | Fuzz campaign | [`fuzz/campaign.mjs`](fuzz/campaign.mjs) | 7 targets, 7,000,000 vectors (seed 20261206), 0 failures; 140,000 vectors on every CI run |
-| Unit and property tests | `packages/*/*.test.mjs`, [`test/fuzz.test.mjs`](test/fuzz.test.mjs) | 81 of 81 tests pass |
+| Unit and property tests | `packages/*/*.test.mjs`, [`test/fuzz.test.mjs`](test/fuzz.test.mjs) | 82 of 82 tests pass |
 | Safety audit | [`SAFETY.md`](SAFETY.md) | 57 audited scopes in 17 files, 0 drift; 11 scopes with formal proofs, including the exact percentage grid, 57 with tests and a safety argument |
 | Benchmark gates | [`bench/run.mjs`](bench/run.mjs) | 400,000 parity vectors, 0 mismatches at tolerance 0; 225 samples reproduced their checksum; an injected fault is rejected |
 | Uphill | [`.agents/uphill`](.agents/uphill/uphill.yaml) | safety 100, verification 94, testing 97, replay 100 |

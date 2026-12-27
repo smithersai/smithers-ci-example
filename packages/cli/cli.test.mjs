@@ -74,6 +74,22 @@ test("banner propagates a failed label conversion unchanged", () => {
   assert.throws(() => banner({ toString() { throw failure; } }), (err) => err === failure);
 });
 
+test("banner accepts a numeric primitive and never retries a throwing primitive hook", () => {
+  const hints = [];
+  const failure = new Error("conversion failed");
+  const label = {
+    [Symbol.toPrimitive](hint) {
+      hints.push(hint);
+      if (hints.length === 1) return 42;
+      throw failure;
+    },
+    toString() { assert.fail("unexpected fallback"); },
+  };
+  assert.equal(banner(label), "smithers-ci-example: 42");
+  assert.throws(() => banner(label), (err) => err === failure);
+  assert.deepEqual(hints, ["string", "string"]);
+});
+
 test("banner does not discard a nested prefix", () => {
   assert.equal(banner(banner("")), "smithers-ci-example: smithers-ci-example: ");
 });

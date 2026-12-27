@@ -27,6 +27,8 @@ open SmithersVerify
 #audit_proof Format.percent_rounding
 #audit_proof Format.percent_adjacent
 #audit_proof Format.percent_first_full
+#audit_proof Format.signed_percent_drift
+#audit_proof Format.signed_percent_zero
 #audit_proof Format.bytes_tenths_eq
 #audit_proof Format.duration_1150_rounds_down
 #audit_proof Format.duration_max_safe
@@ -44,6 +46,9 @@ open SmithersVerify
 #guard Format.percentString1024 64 == "6.3%"
 #guard Format.percentString1024 128 == "12.5%"
 #guard Format.percentString1024 1024 == "100.0%"
+#guard Format.signedPercentString1024 (-1024) == "-100.0%"
+#guard Format.signedPercentString1024 (-64) == "-6.3%"
+#guard Format.signedPercentString1024 0 == "0.0%"
 #guard Format.durationString 0 == "0ms"
 #guard Format.durationString 999 == "999ms"
 #guard Format.durationString 1000 == "1.0s"

@@ -362,7 +362,7 @@ theorem bytes_first_scaled_bucket (a : Nat) (hlo : 1024 ≤ a) (hi : a < 9007199
 
 /-! ## Percentages on the grid n / 1024
 
-For 0 ≤ n ≤ 1024, the ratio and its product with 100 are exactly
+For -1024 ≤ n ≤ 1024, the ratio and its product with 100 are exactly
 representable in binary64. The arithmetic lemmas concern the dyadic
 model. They do not assume that arbitrary decimal ratios are exact. -/
 
@@ -384,6 +384,28 @@ theorem percent_adjacent (n : Nat) :
 theorem percent_first_full (n : Nat) :
     percentTenths1024 n = 1000 ↔ n = 1024 := by
   rw [percent_rounding]
+  omega
+
+/-- Round the magnitude before restoring the sign, including at exact ties. -/
+def signedPercentTenths1024 (n : Int) : Int :=
+  let magnitude : Int := percentTenths1024 n.natAbs
+  if n < 0 then -magnitude else magnitude
+
+def signedPercentString1024 (n : Int) : String :=
+  let t := signedPercentTenths1024 n
+  (if t < 0 then "-" else "") ++ renderTenths t.natAbs ++ "%"
+
+/-- The signed error is at most half a tenth of a percentage point.
+    Multiplying by 1024 keeps the bound integral. -/
+theorem signed_percent_drift (n : Int) :
+    let error := 1024 * signedPercentTenths1024 n - 1000 * n;
+    -512 ≤ error ∧ error ≤ 512 := by
+  simp only [signedPercentTenths1024, percent_rounding]
+  split <;> omega
+
+theorem signed_percent_zero (n : Int) :
+    signedPercentTenths1024 n = 0 ↔ n = 0 := by
+  have bound := signed_percent_drift n
   omega
 
 end SmithersVerify.Format
