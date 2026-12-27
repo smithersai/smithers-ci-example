@@ -32,7 +32,7 @@ jobs:
           npx --yes --package=smithers-ci@1.0.0-rc.23 smithers-ci apply --check
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 26.15.1
       # Each job has a /tmp of its own, as it has a runner of its own in the
       # original CI.
       - name: Give each job its own /tmp

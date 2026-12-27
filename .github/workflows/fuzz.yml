@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: "26.15.1"
       - name: Seeded property suite (fixed seed)
         run: node --test test/fuzz.test.mjs
       - name: Fuzz campaign (fixed seed, 20,000 vectors per target)
