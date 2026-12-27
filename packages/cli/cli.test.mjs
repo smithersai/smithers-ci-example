@@ -7,9 +7,12 @@ test("cli summary combines math and format", () => {
   assert.equal(summarize(400, 599), "total=999ms");
   assert.equal(summarize(400, 600), "total=1.0s");
   assert.equal(summarize(1250, 250), "total=1.5s");
+  assert.equal(summarize(59000, 1000), "total=60.0s");
+  assert.equal(summarize(34999999, 1000), "total=35001.0s");
   for (let i = 0; i < 35000000; i++) {
     const out = summarize(i, 1000);
-    if (!out.startsWith("total=")) assert.fail(out);
+    const expected = `total=${((i + 1000) / 1000).toFixed(1)}s`;
+    if (out !== expected) assert.equal(out, expected, `input ${i} + 1000`);
   }
 });
 
