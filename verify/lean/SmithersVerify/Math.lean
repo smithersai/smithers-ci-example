@@ -198,4 +198,56 @@ theorem gcd_le_max (a b : Int) : gcd a b ≤ max a.natAbs b.natAbs := by
   · rw [h, Nat.gcd_zero_left]; exact Nat.le_max_right _ _
   · exact Nat.le_trans (Nat.gcd_le_left _ h) (Nat.le_max_left _ _)
 
+/-! ## Composition and stability of integer arithmetic -/
+
+theorem clamp_translate (x lo hi d : Int) :
+    clamp (x + d) (lo + d) (hi + d) = clamp x lo hi + d := by
+  unfold clamp; omega
+
+theorem clamp_nonexpansive (x y lo hi : Int) (h : x ≤ y) :
+    clamp y lo hi - clamp x lo hi ≤ y - x := by
+  unfold clamp; omega
+
+theorem clamp_intersection (x a b c d : Int) (hab : a ≤ b) (hbc : b ≤ c) (hcd : c ≤ d) :
+    clamp (clamp x a c) b d = clamp x b c ∧ clamp (clamp x b d) a c = clamp x b c := by
+  unfold clamp; omega
+
+theorem clamp_disjoint (x a b c d : Int) (hab : a ≤ b) (hbc : b < c) (_hcd : c ≤ d) :
+    clamp (clamp x a b) c d = c ∧ clamp (clamp x c d) a b = b := by
+  unfold clamp; omega
+
+theorem clamp_reflect (x lo hi : Int) (h : lo ≤ hi) :
+    clamp (-x) (-hi) (-lo) = -(clamp x lo hi) := by
+  unfold clamp; omega
+
+theorem clamp_fixed_iff (x lo hi : Int) (h : lo ≤ hi) :
+    clamp x lo hi = x ↔ lo ≤ x ∧ x ≤ hi := by
+  unfold clamp; omega
+
+theorem mul_sub_distrib (a b c : Int) : mul a (sub b c) = sub (mul a b) (mul a c) := by
+  unfold mul sub
+  exact Int.mul_sub a b c
+
+theorem opposite_sign_sum_safe (a b : Int) (ha : Safe a) (hb : Safe b) (h₁ : a ≤ 0) (h₂ : 0 ≤ b) :
+    Safe (add a b) := by
+  unfold Safe at *
+  unfold add
+  omega
+
+theorem gcd_zero_iff (a b : Int) : gcd a b = 0 ↔ a = 0 ∧ b = 0 := by
+  constructor
+  · intro h
+    constructor
+    · apply Classical.byContradiction
+      intro ha
+      have := gcd_pos_of_left a b ha
+      omega
+    · apply Classical.byContradiction
+      intro hb
+      have := gcd_pos_of_left b a hb
+      rw [gcd_comm] at h
+      omega
+  · rintro ⟨rfl, rfl⟩
+    exact gcd_zero_left 0
+
 end SmithersVerify.Math

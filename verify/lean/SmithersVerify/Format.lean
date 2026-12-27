@@ -314,4 +314,50 @@ theorem duration_max_safe :
     tenthsOfQuotient 9007199254740991 1000 = 90071992547410 := by decide
 theorem bytes_1536 : tenthsOfQuotient 1536 1024 = 15 := by decide
 
+/-! ## Quantization intervals and resolution limits -/
+
+theorem duration_center (n : Nat) (h : 100 * n < 9007199254740992) :
+    tenthsOfQuotient (100 * n) 1000 = n := by
+  have := duration_drift _ h
+  omega
+
+theorem duration_open_bucket (ms n : Nat) (h : ms < 9007199254740992)
+    (hl : 100 * n < ms + 50) (hr : ms < 100 * n + 50) :
+    tenthsOfQuotient ms 1000 = n := by
+  have := duration_drift _ h
+  omega
+
+theorem duration_strict_gap (a b : Nat) (hgap : a + 100 < b) (h : b < 9007199254740992) :
+    tenthsOfQuotient a 1000 < tenthsOfQuotient b 1000 := by
+  have ha := duration_drift a (by omega)
+  have hb := duration_drift b h
+  omega
+
+theorem duration_adjacent_step (a : Nat) (h : a + 1 < 9007199254740992) :
+    tenthsOfQuotient (a + 1) 1000 ≤ tenthsOfQuotient a 1000 + 1 := by
+  have ha := duration_drift a (by omega)
+  have hb := duration_drift (a + 1) h
+  omega
+
+theorem bytes_add_block (a : Nat) (h : a + 1024 < 9007199254740992) :
+    tenthsOfQuotient (a + 1024) 1024 = tenthsOfQuotient a 1024 + 10 := by
+  rw [bytes_tenths_eq _ h, bytes_tenths_eq a (by omega)]
+  omega
+
+theorem bytes_quarter_tie (n : Nat) (h : 1024 * n + 256 < 9007199254740992) :
+    tenthsOfQuotient (1024 * n + 256) 1024 = 10 * n + 3 := by
+  rw [bytes_tenths_eq _ h]
+  omega
+
+theorem bytes_same_bucket_span (a b : Nat) (ha : a < 9007199254740992)
+    (hb : b < 9007199254740992) (same : tenthsOfQuotient a 1024 = tenthsOfQuotient b 1024) :
+    b ≤ a + 102 := by
+  rw [bytes_tenths_eq _ ha, bytes_tenths_eq _ hb] at same
+  omega
+
+theorem bytes_first_scaled_bucket (a : Nat) (hlo : 1024 ≤ a) (hi : a < 9007199254740992) :
+    tenthsOfQuotient a 1024 = 10 ↔ a ≤ 1075 := by
+  rw [bytes_tenths_eq _ hi]
+  omega
+
 end SmithersVerify.Format

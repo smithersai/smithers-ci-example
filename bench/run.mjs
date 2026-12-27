@@ -72,6 +72,33 @@ function summarizeSamples(samples) {
   };
 }
 
+// A fixed corpus keeps input generation and the reference outside the
+// measurement. Cycle through every entry, varying the start across rounds.
+function corpus(name, description, inputs, actual, reference) {
+  return {
+    name, description, opsPerIteration: 1,
+    run(seed, batch) {
+      let checksum = 0;
+      for (let i = 0; i < batch; i++) {
+        const value = actual(inputs[(i + seed) % inputs.length]);
+        const code = typeof value === "string" ? value.length + value.charCodeAt(0) : value;
+        checksum = (Math.imul(checksum, 31) + code) | 0;
+      }
+      return checksum;
+    },
+    parity(seed, batch, check) {
+      for (let i = 0; i < batch; i++) {
+        const input = inputs[(i + seed) % inputs.length];
+        check(actual(input), reference(input), () => name + "(" + String(input) + ")");
+      }
+    }
+  };
+}
+
+const gcdReference = ([a, b]) => Number(refGcd(BigInt(a), BigInt(b)));
+const durationReference = (value) => refFormatDuration(BigInt(value));
+const summaryReference = ([a, b]) => refSummarize(BigInt(a), BigInt(b));
+
 // Each workload has a timed body `run(seed, batch)` returning a checksum, and
 // `parity(seed, batch, check)` that replays the same inputs and hands every
 // production result to `check(got, want, describe)` with its reference value.
@@ -154,6 +181,59 @@ const WORKLOADS = [
       for (let i = 0; i < batch; i++) {
         check(summarize(i + offset, (i * 3) % 1500), refSummarize(BigInt(i + offset), BigInt((i * 3) % 1500)), () => `summarize(${i + offset}, ${(i * 3) % 1500})`);
         check(banner(`target-${i & 0x3f}`), "smithers-ci-example: " + "target-" + String(i & 0x3f), () => `banner(target-${i & 0x3f})`);
+      }
+    }
+  },
+  corpus("math_gcd_long", "Euclidean reduction of consecutive Fibonacci numbers",
+    [[832040, 514229], [1836311903, 1134903170], [8944394323791464, 5527939700884757]],
+    ([a, b]) => gcd(a, b), gcdReference),
+  corpus("math_gcd_exact", "Divisible signed inputs including a zero dividend",
+    [[0, -15], [-900000, 300], [2 ** 48, 2 ** 32], [8192, -1]],
+    ([a, b]) => gcd(a, b), gcdReference),
+  corpus("math_clamp", "Alternating saturation, interior and inverted intervals",
+    [[-200, -50, 50], [200, -50, 50], [7, -50, 50], [4, 50, -50]],
+    ([x, lo, hi]) => clamp(x, lo, hi),
+    ([x, lo, hi]) => Number(refClamp(BigInt(x), BigInt(lo), BigInt(hi)))),
+  corpus("math_residual", "Recover a small integer after near-cancellation",
+    [[Number.MAX_SAFE_INTEGER, Number.MAX_SAFE_INTEGER - 2], [2 ** 45, 2 ** 45 + 3], [-4000000001, -4000000000]],
+    ([x, y]) => sub(x, y), ([x, y]) => Number(BigInt(x) - BigInt(y))),
+  corpus("duration_raw", "Raw signed millisecond conversion",
+    [0, 999, -1000, -123456789], formatDuration, durationReference),
+  corpus("duration_ties", "Half-tenth rounding on either side of the binary quotient",
+    [1050, 1150, 1250, 1450, 2050, 9950], formatDuration, durationReference),
+  corpus("byte_blocks", "Large exact byte quantities and fractional binary kilobytes",
+    [1024, 1280, 1792, 2 ** 40, Number.MAX_SAFE_INTEGER],
+    formatBytes, (n) => refFormatBytes(BigInt(n))),
+  corpus("percent_signed", "Signed, fractional and over-100 percent readings",
+    [-2, -0.000001, 0.0625, 0.9999, 1.75], formatPercent, refFormatPercent),
+  corpus("cli_cancel", "Summaries around the unit switch after cancellation",
+    [[1000000, -999001], [1000000, -999000], [1000000, -1000001]],
+    ([a, b]) => summarize(a, b), summaryReference),
+  corpus("cli_large", "Long-running jobs near the exact integer ceiling",
+    [[2 ** 50, 2 ** 49], [Number.MAX_SAFE_INTEGER - 1000, 1000], [2 ** 40, 123]],
+    ([a, b]) => summarize(a, b), summaryReference),
+  corpus("cli_labels", "Banners with long and multilingual labels",
+    ["release/東京", "🚀".repeat(64), "build-".repeat(256)],
+    banner, (s) => "smithers-ci-example: " + s),
+  {
+    name: "workspace_report",
+    description: "Compose a job banner, elapsed summary and size into one report",
+    opsPerIteration: 3,
+    run(seed, batch) {
+      let total = 0;
+      for (let i = 0; i < batch; i++) {
+        const label = banner("job-" + (i + seed));
+        const elapsed = summarize(300, i);
+        const size = formatBytes(i * 1024 + seed);
+        total += [label, elapsed, size].join(" | ").length;
+      }
+      return total;
+    },
+    parity(seed, batch, check) {
+      for (let i = 0; i < batch; i++) {
+        check(banner("job-" + (i + seed)), "smithers-ci-example: job-" + (i + seed), () => "job banner " + i);
+        check(summarize(300, i), refSummarize(300n, BigInt(i)), () => "job elapsed " + i);
+        check(formatBytes(i * 1024 + seed), refFormatBytes(BigInt(i) * 1024n + BigInt(seed)), () => "job size " + i);
       }
     }
   }

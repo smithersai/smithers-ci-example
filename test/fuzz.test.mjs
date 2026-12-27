@@ -214,3 +214,142 @@ test("fuzz: cli composition symmetry and adversarial input safety (500+ cases)",
     assert.equal(rendered, `smithers-ci-example: ${String(weirdName)}`);
   }
 });
+
+// Give every property an independent stream so a failing case can be replayed
+// by seed and test name without running the rest of the suite.
+function property(name, stream, check) {
+  test(name, () => {
+    const rng = makeRng(SEED ^ stream);
+    const int = (lo, hi) => randInt(rng, lo, hi);
+    for (let i = 0; i < 500; i++) {
+      try {
+        check(int);
+      } catch (error) {
+        error.message += " (FUZZ_SEED=" + SEED + ", case " + i + ")";
+        throw error;
+      }
+    }
+  });
+}
+
+property("math: nested overlapping clamps equal the intersection", 101, (int) => {
+  const [a, b, c, d] = Array.from({ length: 4 }, () => int(-10000, 10000)).sort((x, y) => x - y);
+  const v = int(-20000, 20000);
+  assert.equal(clamp(clamp(v, a, c), b, d), clamp(v, b, c));
+  assert.equal(clamp(clamp(v, b, d), a, c), clamp(v, b, c));
+});
+
+property("math: disjoint clamps collapse to the nearer endpoint of the last range", 102, (int) => {
+  const v = int(-10000, 10000);
+  const split = int(-999, 999);
+  assert.equal(clamp(clamp(v, -1000, split), split + 1, 1000), split + 1);
+  assert.equal(clamp(clamp(v, split + 1, 1000), -1000, split), split);
+});
+
+property("math: clamping cannot enlarge the distance between two inputs", 103, (int) => {
+  const x = int(-5000, 5000);
+  const y = int(-5000, 5000);
+  const lo = int(-1000, 1000);
+  const hi = int(-1000, 1000);
+  assert.ok(Math.abs(clamp(x, lo, hi) - clamp(y, lo, hi)) <= Math.abs(x - y));
+});
+
+property("math: clamp commutes with translating the bounds and value", 104, (int) => {
+  const [v, lo, hi, offset] = Array.from({ length: 4 }, () => int(-10000, 10000));
+  assert.equal(clamp(v + offset, lo + offset, hi + offset), clamp(v, lo, hi) + offset);
+});
+
+property("math: gcd scales down to exact dyadic fractions", 105, (int) => {
+  const a = int(-100000, 100000);
+  const b = int(-100000, 100000);
+  const step = 2 ** -int(1, 1074);
+  assert.equal(gcd(a * step, b * step), gcd(a, b) * step);
+});
+
+property("math: gcd associates when reducing three signed inputs", 106, (int) => {
+  const [a, b, c] = Array.from({ length: 3 }, () => int(-100000, 100000));
+  assert.equal(gcd(gcd(a, b), c), gcd(a, gcd(b, c)));
+});
+
+property("math: subtraction of products factors over a shared multiplier", 107, (int) => {
+  const [a, b, c] = Array.from({ length: 3 }, () => int(-100000, 100000));
+  // Real-number equality here permits either zero sign after cancellation.
+  assert.ok(sub(mul(a, c), mul(b, c)) === mul(sub(a, b), c));
+});
+
+property("math: adjacent integers share no nontrivial divisor", 108, (int) => {
+  const a = Number.MAX_SAFE_INTEGER - int(1, 10000000);
+  assert.equal(gcd(a, add(a, 1)), 1);
+});
+
+property("format: exact duration grid points survive conversion", 201, (int) => {
+  const tenths = int(10, 10000000);
+  assert.equal(formatDuration(tenths * 100), Math.floor(tenths / 10) + "." + tenths % 10 + "s");
+});
+
+property("format: non-tie duration offsets remain in the nearest tenth", 202, (int) => {
+  const center = int(11, 10000000) * 100;
+  assert.equal(formatDuration(center + int(-49, 49)), formatDuration(center));
+});
+
+property("format: duration buckets separate inputs over 100ms apart", 203, (int) => {
+  const ms = int(1000, 10000000);
+  assert.notEqual(formatDuration(ms), formatDuration(ms + int(101, 200)));
+});
+
+property("format: translating a byte count by a binary kilobyte adds ten tenths", 204, (int) => {
+  const n = int(1024, 10000000);
+  const tenths = (value) => Number(formatBytes(value).replace(".", "").slice(0, -3));
+  assert.equal(tenths(n + 1024), tenths(n) + 10);
+});
+
+property("format: quarter-kilobyte ties always round upward", 205, (int) => {
+  const whole = int(1, 1000000);
+  assert.equal(formatBytes(whole * 1024 + 256), whole + ".3 KB");
+  assert.equal(formatBytes(whole * 1024 + 768), whole + ".8 KB");
+});
+
+property("format: negative percentages reflect the positive magnitude", 206, (int) => {
+  const ratio = int(1, 10000000) / 100000;
+  assert.equal(formatPercent(-ratio), "-" + formatPercent(ratio));
+});
+
+property("format: one-percent steps round-trip outside the unit interval", 207, (int) => {
+  const percent = int(-1000000, 1000000);
+  assert.equal(formatPercent(percent / 100), percent + ".0%");
+});
+
+property("cli: moving time between arguments preserves the summary", 301, (int) => {
+  const [a, b, delta] = Array.from({ length: 3 }, () => int(-1000000, 1000000));
+  assert.equal(summarize(a, b), summarize(a + delta, b - delta));
+});
+
+property("cli: equal and opposite adjustments always render zero", 302, (int) => {
+  const a = int(1, 1000000) * 2 ** int(-100, 100);
+  assert.equal(summarize(a, -a), "total=0ms");
+});
+
+property("cli: cancellation cannot obscure the seconds boundary", 303, (int) => {
+  const a = int(1000000, 1000000000);
+  assert.equal(summarize(a, 999 - a), "total=999ms");
+  assert.equal(summarize(a, 1000 - a), "total=1.0s");
+});
+
+property("cli: summary drift is bounded after adding signed operands", 304, (int) => {
+  const a = int(-1000000, 1000000);
+  const b = int(1000, 10000000) - a;
+  const total = parseDurationMs(summarize(a, b).slice("total=".length));
+  assert.ok(Math.abs(total - a - b) <= 50.00001);
+});
+
+property("cli: banner distributes over appending arbitrary UTF-16 suffixes", 305, (int) => {
+  const text = () => String.fromCharCode(...Array.from({ length: int(0, 64) }, () => int(0, 65535)));
+  const a = text();
+  const b = text();
+  assert.equal(banner(a + b), banner(a) + b);
+});
+
+property("cli: JSON transport round-trips banner code units including lone surrogates", 306, (int) => {
+  const label = String.fromCharCode(int(0xd800, 0xdfff), 0, int(0, 65535));
+  assert.equal(JSON.parse(JSON.stringify(banner(label))).slice("smithers-ci-example: ".length), label);
+});

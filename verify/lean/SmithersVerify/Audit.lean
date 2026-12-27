@@ -50,3 +50,35 @@ open SmithersVerify
 #guard Cli.summarize 1250 250 == "total=1.5s"
 #guard Cli.banner "demo" == "smithers-ci-example: demo"
 #guard Math.gcd (-18) 24 == 6
+
+#audit_proof Math.clamp_translate
+#audit_proof Math.clamp_nonexpansive
+#audit_proof Math.clamp_intersection
+#audit_proof Math.clamp_disjoint
+#audit_proof Math.clamp_reflect
+#audit_proof Math.clamp_fixed_iff
+#audit_proof Math.mul_sub_distrib
+#audit_proof Math.opposite_sign_sum_safe
+#audit_proof Math.gcd_zero_iff
+
+#audit_proof Format.duration_center
+#audit_proof Format.duration_open_bucket
+#audit_proof Format.duration_strict_gap
+#audit_proof Format.duration_adjacent_step
+#audit_proof Format.bytes_add_block
+#audit_proof Format.bytes_quarter_tie
+#audit_proof Format.bytes_same_bucket_span
+#audit_proof Format.bytes_first_scaled_bucket
+
+#audit_proof Cli.summarize_transfer
+#audit_proof Cli.summarize_cancel
+#audit_proof Cli.summarize_merge_stages
+#audit_proof Cli.summarize_same_tenths_span
+#audit_proof Cli.banner_append
+
+#audit_proof Replay.rerun_duplicate
+#audit_proof Replay.rerun_batch_order
+#audit_proof Replay.rerun_monotone
+#audit_proof Replay.isolated_test_edits
+#audit_proof Replay.reference_edit_only_campaign
+#audit_proof Replay.lint_edit_only_lint

@@ -142,4 +142,34 @@ theorem dependsOnly_inhabited (t : Target) :
   have : (reads t).map w = (reads t).map w' := List.map_congr_left h
   simp only [this]
 
+/-- Duplicate notifications cannot change a reuse decision. -/
+theorem rerun_duplicate (t : Target) (xs : List File) :
+    rerun t (xs ++ xs) = rerun t xs := by
+  rw [rerun_append]
+  cases rerun t xs <;> rfl
+
+theorem rerun_batch_order (t : Target) (xs ys : List File) :
+    rerun t (xs ++ ys) = rerun t (ys ++ xs) := by
+  rw [rerun_append, rerun_append]
+  cases rerun t xs <;> cases rerun t ys <;> rfl
+
+theorem rerun_monotone (t : Target) (xs ys : List File)
+    (sub : ∀ f ∈ xs, f ∈ ys) (h : rerun t xs = true) : rerun t ys = true := by
+  unfold rerun at *
+  obtain ⟨f, hf, hit⟩ := List.any_eq_true.mp h
+  exact List.any_eq_true.mpr ⟨f, sub f hf, hit⟩
+
+/-- Editing a test alone must not force reruns of downstream library consumers. -/
+theorem isolated_test_edits :
+    Target.all.map (fun t => rerun t [.mathTest, .formatTest]) =
+      [true, true, false, true, false, false] := by decide
+
+theorem reference_edit_only_campaign :
+    Target.all.map (fun t => rerun t [.fuzzReference]) =
+      [false, false, false, false, false, true] := by decide
+
+theorem lint_edit_only_lint :
+    Target.all.map (fun t => rerun t [.lintScript]) =
+      [false, false, false, true, false, false] := by decide
+
 end SmithersVerify.Replay
