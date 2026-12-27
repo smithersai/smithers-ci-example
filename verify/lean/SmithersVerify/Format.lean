@@ -360,4 +360,30 @@ theorem bytes_first_scaled_bucket (a : Nat) (hlo : 1024 ≤ a) (hi : a < 9007199
   rw [bytes_tenths_eq _ hi]
   omega
 
+/-! ## Percentages on the grid n / 1024
+
+For 0 ≤ n ≤ 1024, the ratio and its product with 100 are exactly
+representable in binary64. The arithmetic lemmas concern the dyadic
+model. They do not assume that arbitrary decimal ratios are exact. -/
+
+def percentTenths1024 (n : Nat) : Nat := toFixed1 ⟨100 * n, 10⟩
+
+def percentString1024 (n : Nat) : String := renderTenths (percentTenths1024 n) ++ "%"
+
+theorem percent_rounding (n : Nat) :
+    percentTenths1024 n = (1000 * n + 512) / 1024 := by
+  change (20 * (100 * n) + 1024) / (2 * 1024) = _
+  omega
+
+theorem percent_adjacent (n : Nat) :
+    percentTenths1024 n ≤ percentTenths1024 (n + 1) ∧
+    percentTenths1024 (n + 1) ≤ percentTenths1024 n + 1 := by
+  rw [percent_rounding, percent_rounding]
+  omega
+
+theorem percent_first_full (n : Nat) :
+    percentTenths1024 n = 1000 ↔ n = 1024 := by
+  rw [percent_rounding]
+  omega
+
 end SmithersVerify.Format

@@ -3,7 +3,7 @@
 differential fuzzer. One query per stdin line, one answer per stdout line.
 
   add a b | sub a b | mul a b | clamp v lo hi | gcd a b
-  dur ms  | bytes n | sum a b
+  dur ms  | bytes n | sum a b | percent1024 n
 -/
 import SmithersVerify.Math
 import SmithersVerify.Format
@@ -37,6 +37,8 @@ def respond (line : String) : String :=
     | "gcd", some [a, b] => toString (Math.gcd a b)
     | "dur", some [ms] => Format.durationString ms
     | "bytes", some [n] => Format.bytesString n
+    | "percent1024", some [n] =>
+      if 0 ≤ n ∧ n ≤ 1024 then Format.percentString1024 n.toNat else "error"
     | "sum", some [a, b] => Cli.summarize a b
     | _, _ => "error"
   | [] => "error"

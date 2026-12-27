@@ -11,7 +11,7 @@
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { add, clamp, gcd, mul, sub } from "../packages/math/index.mjs";
-import { formatBytes, formatDuration } from "../packages/format/index.mjs";
+import { formatBytes, formatDuration, formatPercent } from "../packages/format/index.mjs";
 import { summarize } from "../packages/cli/index.mjs";
 import { MAX_SAFE, makeRng } from "./reference.mjs";
 
@@ -91,6 +91,15 @@ for (let i = 0; i < iterations; i++) {
   queries.push(query);
   expected.push(answer);
   perOp[name] += 1;
+}
+
+// Cover every ratio in the Lean percentage model without shrinking the random campaign.
+names.push("percent1024");
+perOp.percent1024 = 0;
+for (let numerator = 0; numerator <= 1024; numerator++) {
+  queries.push(`percent1024 ${numerator}`);
+  expected.push(formatPercent(numerator / 1024));
+  perOp.percent1024 += 1;
 }
 
 const run = spawnSync(oracle, [], { input: `${queries.join("\n")}\n`, encoding: "utf8", maxBuffer: 1 << 30 });
