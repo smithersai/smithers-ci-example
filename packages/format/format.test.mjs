@@ -38,3 +38,11 @@ test("format bytes rounding boundary", () => {
   assert.equal(formatBytes(1279), "1.2 KB");
   assert.equal(formatBytes(1280), "1.3 KB");
 });
+
+test("duration rounding matches the Lean witnesses and adjacent milliseconds", () => {
+  // The two binary64 quotients fall on opposite sides of a half-tenth.
+  assert.equal(formatDuration(1049), "1.0s");
+  assert.equal(formatDuration(1050), "1.1s");
+  assert.equal(formatDuration(1150), "1.1s");
+  assert.equal(formatDuration(1151), "1.2s");
+});

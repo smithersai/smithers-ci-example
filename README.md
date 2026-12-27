@@ -61,7 +61,7 @@ Every number in this section was measured on 2026-12-06 in a 4-vCPU Linux x86_64
 | Source pins | [`model_pins.json`](verify/smt/model_pins.json) | 25 pinned spans (10 JavaScript exports, 11 Lean declarations, 4 generated or baseline CI files); the 19-check self-test shows every guard fails closed |
 | Lean <-> JavaScript differential | [`fuzz/lean_differential.mjs`](fuzz/lean_differential.mjs) | 200,000 vectors, 0 mismatches (20,000 on every CI run) |
 | Fuzz campaign | [`fuzz/campaign.mjs`](fuzz/campaign.mjs) | 7 targets, 7,000,000 vectors (seed 20261206), 0 failures; 140,000 vectors on every CI run |
-| Unit and property tests | `packages/*/*.test.mjs`, [`test/fuzz.test.mjs`](test/fuzz.test.mjs) | 12 of 12 tests pass |
+| Unit and property tests | `packages/*/*.test.mjs`, [`test/fuzz.test.mjs`](test/fuzz.test.mjs) | 14 of 14 tests pass |
 | Safety audit | [`SAFETY.md`](SAFETY.md) | 57 audited scopes in 17 files, 0 drift; 10 scopes with formal proofs, 57 with tests and a safety argument |
 | Benchmark gates | [`bench/run.mjs`](bench/run.mjs) | 400,000 parity vectors, 0 mismatches at tolerance 0; 225 samples reproduced their checksum; an injected fault is rejected |
 | Uphill | [`.agents/uphill`](.agents/uphill/uphill.yaml) | safety 100, verification 94, testing 97, replay 100 |
