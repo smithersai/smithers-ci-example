@@ -10,6 +10,7 @@ step "unit tests";            node --test packages/math/math.test.mjs
                               node --test packages/format/format.test.mjs
                               node --test packages/cli/cli.test.mjs
 step "seeded property suite"; node --test test/fuzz.test.mjs
+step "replay preflight";      node --test test/replay-preflight.test.mjs
 step "lint";                  node scripts/lint.mjs
 step "lean hygiene";          python3 scripts/check-lean-hygiene.py
                               python3 scripts/check-lean-hygiene.py --self-test

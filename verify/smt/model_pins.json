@@ -1,8 +1,8 @@
 {
   ".github/workflows/ci.yml::<file>": "7946be311e90ee03",
-  ".github/workflows/smithers-ci.yml::<file>": "6a5184339c7bf723",
-  ".smithers/WORKSPACE.smithers::<file>": "2e18ab55c8d40df9",
-  ".smithers/ci/NOT-REPRODUCED.txt::<file>": "0f6a5c4d38660050",
+  ".github/workflows/smithers-ci.yml::<file>": "8945d63b0dea8cc6",
+  ".smithers/WORKSPACE.smithers::<file>": "85fd7734fb57dea6",
+  ".smithers/ci/NOT-REPRODUCED.txt::<file>": "f36b918d2d973429",
   "packages/cli/index.mjs::banner": "1d9423a075c13205",
   "packages/cli/index.mjs::summarize": "90ef96502b3b8d5d",
   "packages/format/index.mjs::formatBytes": "de27cb3ccaef5078",

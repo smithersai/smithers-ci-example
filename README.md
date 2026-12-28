@@ -112,10 +112,10 @@ cli_ops_batch           0.865     1.137     1.270     0.272      0.167     6.690
 
 ## Replay with Smithers CI
 
-This example uses Smithers CI `1.0.0-rc.23`. Run these commands from the repository root with Node.js 22.19 or newer. Replay requires a Linux host with working bubblewrap.
+This example uses Smithers CI `1.0.0-rc.23`. Run these commands from the repository root with Node.js 22.19 or newer. Replay requires a Linux host with working bubblewrap. Use a clone with commit history. A source archive lacks the repository metadata the generator needs. Run the preflight before replay. It checks the working directory and metadata, then runs the pinned generator in check mode. Expect `the generated files are up to date`.
 
 ```sh
-npx --yes --package=smithers-ci@1.0.0-rc.23 smithers-ci apply --check
+bash scripts/check-replay.sh
 npx --yes --package=smithers-ci@1.0.0-rc.23 smithers-ci replay --commits 4
 ```
 
