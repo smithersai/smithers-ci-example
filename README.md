@@ -152,3 +152,15 @@ Notice that `packages/cli` automatically reruns whenever `packages/math` or `pac
 - [Agent Operating Rules](AGENTS.md)
 - [MIT License](LICENSE)
 - Full Smithers CI docs and benchmarks live at **[ci.smithers.sh](https://ci.smithers.sh)**.
+
+## Tested behavior
+
+The [CLI tests](packages/cli/cli.test.mjs) check that the summary adds fractional inputs before rounding and chooses the unit after cancellation. They also check that a negative total stays in milliseconds and that signed zero has no decimal suffix.
+
+Run from the repository root.
+
+```sh
+node --test --test-concurrency=1 packages/cli/cli.test.mjs packages/format/format.test.mjs packages/math/math.test.mjs test/fuzz.test.mjs test/workspace.test.mjs
+```
+
+If you change a linked test, update this guide in the same change. [How Smithers checks changes](https://github.com/smithersai/action/blob/201f5da6e2334d60b13ad220f33c391a5403cbab/docs/impact.md)

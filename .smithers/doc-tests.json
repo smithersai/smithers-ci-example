@@ -1,0 +1,9 @@
+{
+  "README.md": [
+    "packages/cli/cli.test.mjs",
+    "packages/format/format.test.mjs",
+    "packages/math/math.test.mjs",
+    "test/fuzz.test.mjs",
+    "test/workspace.test.mjs"
+  ]
+}
